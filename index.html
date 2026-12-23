@@ -210,7 +210,7 @@
     `).join("") || `<p style="text-align:center;color:#6b7280;margin-top:20px;">Không tìm thấy tình huống phù hợp.</p>`;
   }
     function openScenario(id) {
-    const item = scenarios.find(s => s.id === id);
+    const item = scenarios.find(s => s && s.id === id);
     if (!item) return;
     document.getElementById("modalTitle").innerText = item.title;
     
