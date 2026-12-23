@@ -12,14 +12,21 @@
     header h1 { font-size: 19px; margin-bottom: 10px; }
     .search-box { width: 100%; padding: 10px 12px; border: none; border-radius: 8px; font-size: 15px; outline: none; }
     .container { max-width: 800px; margin: 16px auto; padding: 0 12px; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
-    .filter-btn { background: #e5e7eb; border: none; padding: 8px 14px; border-radius: 20px; font-size: 14px; white-space: nowrap; cursor: pointer; font-weight: 500; }
+    .section-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; }
+    .filter-btn { background: #e5e7eb; border: none; padding: 7px 14px; border-radius: 20px; font-size: 14px; white-space: nowrap; cursor: pointer; font-weight: 500; color: #374151; }
     .filter-btn.active { background: var(--primary); color: white; }
+    /* Style cho Hashtag */
+    .tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tag-chip { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tag-chip.active { background: #0284c7; color: white; border-color: #0284c7; }
     .card { background: var(--card); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer; transition: transform 0.1s; }
     .card:active { transform: scale(0.99); }
-    .badge { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-weight: 600; margin-bottom: 6px; }
+    .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-weight: 600; margin-bottom: 6px; }
     .card h3 { font-size: 16px; margin-bottom: 4px; color: #111827; }
-    .card p { font-size: 13px; color: var(--muted); }
+    .card p { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .card-tag { font-size: 12px; color: #0284c7; background: #f0f9ff; padding: 2px 8px; border-radius: 10px; }
     /* Modal chi tiết tình huống */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; justify-content: center; align-items: flex-end; }
     .modal.open { display: flex; }
@@ -40,20 +47,24 @@
 
 <header>
   <h1>⚓ Sổ Tay Tình Huống Hàng Hải</h1>
-  <input type="text" id="searchInput" class="search-box" placeholder="Tìm tình huống, thiết bị, từ khóa...">
+  <input type="text" id="searchInput" class="search-box" placeholder="Tìm tình huống, thiết bị hoặc gõ #hashtag...">
 </header>
 
 <div class="container">
+  <div class="section-label">Chuyên mục</div>
   <div class="filters" id="filterContainer">
     <button class="filter-btn active" data-cat="all">Tất cả</button>
     <button class="filter-btn" data-cat="engine">Buồng máy</button>
     <button class="filter-btn" data-cat="deck">Boong tàu</button>
     <button class="filter-btn" data-cat="cargo">Hàng hóa</button>
   </div>
+
+  <div class="section-label">Lọc nhanh theo Hashtag</div>
+  <div class="tag-bar" id="tagBar"></div>
+
   <div id="scenarioList"></div>
 </div>
 
-<!-- Khung xem chi tiết hội thoại -->
 <div class="modal" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -71,6 +82,7 @@
       id: "TH001",
       category: "cargo",
       catLabel: "Hàng hóa",
+      tags: ["#bao-dong", "#ket-hang", "#khan-cap"],
       title: "TH001 - Báo động mức cao két hàng (Cargo Tank High-Level Alarm)",
       summary: "Xử lý khi báo động mức cao kích hoạt trong quá trình bơm hàng.",
       dialogue: [
@@ -82,6 +94,7 @@
       id: "TH002",
       category: "engine",
       catLabel: "Buồng máy",
+      tags: ["#bom", "#ro-ri", "#bao-duong"],
       title: "TH002 - Bảo dưỡng bơm la canh (Bilge Pump Overhaul)",
       summary: "Kiểm tra rò rỉ hệ thống la canh và chạy thử bơm sau bảo dưỡng.",
       dialogue: [
@@ -93,6 +106,7 @@
       id: "TH003",
       category: "deck",
       catLabel: "Boong tàu",
+      tags: ["#neo", "#toi-neo", "#khan-cap"],
       title: "TH003 - Sự cố tời neo khi thả neo (Windlass Brake Failure)",
       summary: "Phối hợp giữa buồng lái và mũi tàu khi phanh tời neo không ăn.",
       dialogue: [
@@ -103,15 +117,37 @@
   ];
 
   let currentCat = "all";
+  let currentTag = "all";
   const listEl = document.getElementById("scenarioList");
   const searchEl = document.getElementById("searchInput");
+  const tagBarEl = document.getElementById("tagBar");
+
+  // Tự động gom tất cả #hashtag từ danh sách tình huống
+  function renderTags() {
+    const tagSet = new Set();
+    scenarios.forEach(s => (s.tags || []).forEach(t => tagSet.add(t)));
+    const allTags = Array.from(tagSet).sort();
+
+    tagBarEl.innerHTML = `<button class="tag-chip ${currentTag === 'all' ? 'active' : ''}" onclick="selectTag('all')">Tất cả tag</button>` +
+      allTags.map(tag => `
+        <button class="tag-chip ${currentTag === tag ? 'active' : ''}" onclick="selectTag('${tag}')">${tag}</button>
+      `).join("");
+  }
+
+  function selectTag(tag) {
+    currentTag = (currentTag === tag && tag !== 'all') ? 'all' : tag;
+    renderTags();
+    renderList();
+  }
 
   function renderList() {
     const kw = searchEl.value.toLowerCase();
     const filtered = scenarios.filter(item => {
       const matchCat = currentCat === "all" || item.category === currentCat;
-      const matchText = item.title.toLowerCase().includes(kw) || item.summary.toLowerCase().includes(kw);
-      return matchCat && matchText;
+      const matchTag = currentTag === "all" || (item.tags && item.tags.includes(currentTag));
+      const tagText = (item.tags || []).join(" ").toLowerCase();
+      const matchText = item.title.toLowerCase().includes(kw) || item.summary.toLowerCase().includes(kw) || tagText.includes(kw);
+      return matchCat && matchTag && matchText;
     });
 
     listEl.innerHTML = filtered.map(item => `
@@ -119,6 +155,9 @@
         <span class="badge">${item.catLabel}</span>
         <h3>${item.title}</h3>
         <p>${item.summary}</p>
+        <div class="card-tags">
+          ${(item.tags || []).map(t => `<span class="card-tag">${t}</span>`).join("")}
+        </div>
       </div>
     `).join("") || `<p style="text-align:center;color:#6b7280;margin-top:20px;">Không tìm thấy tình huống phù hợp.</p>`;
   }
@@ -151,6 +190,7 @@
   });
 
   searchEl.addEventListener("input", renderList);
+  renderTags();
   renderList();
 </script>
 
