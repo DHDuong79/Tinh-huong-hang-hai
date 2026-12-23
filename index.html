@@ -535,12 +535,32 @@
     document.getElementById("dictPopup").classList.remove("show");
   }
 
+    function getBestVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = [
+      "Google US English",
+      "Google UK English Female",
+      "Samantha",
+      "Daniel",
+      "Karen",
+      "Microsoft Aria"
+    ];
+    for (const name of preferred) {
+      const found = voices.find(v => v.name.includes(name));
+      if (found) return found;
+    }
+    return voices.find(v => v.lang.startsWith("en-")) || null;
+  }
+
   document.getElementById("dictSpeakBtn").addEventListener("click", () => {
     if (!currentDictWord || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(currentDictWord);
+    const bestVoice = getBestVoice();
+    if (bestVoice) utter.voice = bestVoice;
     utter.lang = "en-US";
-    utter.rate = 0.85;
+    utter.rate = 0.9;
+    utter.pitch = 1.0;
     window.speechSynthesis.speak(utter);
   });
 function openScenario(id) {
