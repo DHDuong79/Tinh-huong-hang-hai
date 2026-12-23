@@ -132,6 +132,19 @@
     <div class="chat-list" id="modalChat"></div>
   </div>
 </div>
+<!-- Thẻ Popup tra từ điển (phải nằm BÊN NGOÀI thẻ script) -->
+<div class="dict-popup" id="dictPopup">
+  <div class="dict-top">
+    <div class="dict-title" id="dictWord">word</div>
+    <div class="dict-actions">
+      <button class="dict-btn" id="dictSpeakBtn">🔊 Nghe</button>
+      <button class="dict-btn" onclick="closeDict()">Đóng</button>
+    </div>
+  </div>
+  <div class="dict-ipa" id="dictIpa"></div>
+  <div class="dict-vn" id="dictVn"></div>
+  <div class="dict-meaning" id="dictMeaning"></div>
+</div>
 
 <script>
   // === NƠI BẠN THÊM CÁC TÌNH HUỐNG MỚI ===
@@ -568,20 +581,6 @@ function openScenario(id) {
   renderTags();
   renderList();
 </script>
-
-<!-- Thẻ Popup tra từ điển (phải nằm BÊN NGOÀI thẻ script) -->
-<div class="dict-popup" id="dictPopup">
-  <div class="dict-top">
-    <div class="dict-title" id="dictWord">word</div>
-    <div class="dict-actions">
-      <button class="dict-btn" id="dictSpeakBtn">🔊 Nghe</button>
-      <button class="dict-btn" onclick="closeDict()">Đóng</button>
-    </div>
-  </div>
-  <div class="dict-ipa" id="dictIpa"></div>
-  <div class="dict-vn" id="dictVn"></div>
-  <div class="dict-meaning" id="dictMeaning"></div>
-</div>
 
 </body>
 </html>
