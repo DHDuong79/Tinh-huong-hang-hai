@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sổ Tay Tình Huống Hàng Hải</title>
   <style>
-    :root { --primary: #0b4f8c; --bg: #f4f6f9; --card: #ffffff; -text: #1f2937; --muted: #6b7280; }
+    :root { --primary: #0b4f8c; --bg: #f4f6f9; --card: #ffffff; --text: #1f2937; --muted: #6b7280; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
     header { background: var(--primary); color: white; padding: 18px 16px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
@@ -550,8 +550,9 @@ function openScenario(id) {
     document.getElementById("detailModal").classList.add("open");
   }
 
-  function closeModal() {
+    function closeModal() {
     document.getElementById("detailModal").classList.remove("open");
+    closeDict();
   }
 
   document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -566,7 +567,9 @@ function openScenario(id) {
   searchEl.addEventListener("input", renderList);
   renderTags();
   renderList();
-<!-- Thẻ Popup tra từ điển -->
+</script>
+
+<!-- Thẻ Popup tra từ điển (phải nằm BÊN NGOÀI thẻ script) -->
 <div class="dict-popup" id="dictPopup">
   <div class="dict-top">
     <div class="dict-title" id="dictWord">word</div>
@@ -579,7 +582,6 @@ function openScenario(id) {
   <div class="dict-vn" id="dictVn"></div>
   <div class="dict-meaning" id="dictMeaning"></div>
 </div>
-</script>
 
 </body>
 </html>
