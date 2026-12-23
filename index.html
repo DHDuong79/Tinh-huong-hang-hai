@@ -41,6 +41,64 @@
     .bubble .en { font-size: 15px; font-weight: 700; }
     .bubble .vi { font-size: 13px; font-style: italic; margin-top: 4px; opacity: 0.9; }
     .bubble.left .vi { color: #4b5563; }
+    /* Từ có trong từ điển */
+    .dict-word {
+      border-bottom: 1.5px dashed rgba(2, 132, 199, 0.7);
+      cursor: pointer;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    .bubble.right .dict-word {
+      border-bottom-color: rgba(255, 255, 255, 0.85);
+    }
+    .dict-word:hover {
+      background: rgba(2, 132, 199, 0.15);
+    }
+    .bubble.right .dict-word:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    /* Thẻ Popup tra từ */
+    .dict-popup {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 420px;
+      background: #111827;
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 100;
+      animation: fadeUp 0.15s ease-out;
+    }
+    .dict-popup.show { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .dict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dict-title { font-size: 18px; font-weight: 700; color: #38bdf8; }
+    .dict-actions { display: flex; gap: 6px; }
+    .dict-btn {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .dict-ipa { font-size: 14px; color: #e5e7eb; margin-bottom: 2px; }
+    .dict-vn { font-size: 13px; color: #9ca3af; font-style: italic; margin-bottom: 6px; }
+    .dict-meaning { font-size: 14px; color: #f9fafb; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -381,7 +439,98 @@
       </div>
     `).join("") || `<p style="text-align:center;color:#6b7280;margin-top:20px;">Không tìm thấy tình huống phù hợp.</p>`;
   }
-    function openScenario(id) {
+      // === TỪ ĐIỂN HÀNG HẢI (BẠN CÓ THỂ TỰ THÊM TỪ MỚI VÀO ĐÂY) ===
+  const maritimeDict = {
+    "abnormal": { ipa: "/æbˈnɔːr.məl/", vn: "Ép-no-mồ", meaning: "Bất thường, khác với trạng thái chuẩn." },
+    "alarm": { ipa: "/əˈlɑːrm/", vn: "Ơ-lam", meaning: "Báo động, chuông báo." },
+    "alignment": { ipa: "/əˈlaɪn.mənt/", vn: "Ơ-lai-mần-t", meaning: "Sự căn chỉnh, độ đồng tâm (trục, máy móc)." },
+    "backflow": { ipa: "/ˈbæk.fləʊ/", vn: "Béc-flâu", meaning: "Dòng chảy ngược." },
+    "backlash": { ipa: "/ˈbæk.læʃ/", vn: "Béc-lát-s", meaning: "Độ rơ (của bánh răng, cơ cấu truyền động)." },
+    "bearing": { ipa: "/ˈbeə.rɪŋ/", vn: "Be-rinh", meaning: "Ổ đỡ, bạc đạn." },
+    "bilge": { ipa: "/bɪldʒ/", vn: "Bin-giờ", meaning: "La canh (nước bẩn đáy tàu)." },
+    "blockage": { ipa: "/ˈblɒk.ɪdʒ/", vn: "Blốc-kịt-giờ", meaning: "Sự tắc nghẽn." },
+    "calibrated": { ipa: "/ˈkæl.ɪ.breɪ.tɪd/", vn: "Ke-li-brây-tịt", meaning: "Đã được hiệu chuẩn." },
+    "capacity": { ipa: "/kəˈpæs.ə.ti/", vn: "Cờ-pét-sơ-ti", meaning: "Công suất, lưu lượng, khả năng hút." },
+    "cargo": { ipa: "/ˈkɑːr.ɡəʊ/", vn: "Ca-gâu", meaning: "Hàng hóa trên tàu." },
+    "casing": { ipa: "/ˈkeɪ.sɪŋ/", vn: "Kây-xinh", meaning: "Vỏ bơm, vỏ bọc thiết bị." },
+    "clearance": { ipa: "/ˈklɪə.rəns/", vn: "Cli-rần-s", meaning: "Khe hở (kỹ thuật giữa hai chi tiết)." },
+    "contaminated": { ipa: "/kənˈtæm.ɪ.neɪ.tɪd/", vn: "Cần-te-mơ-nây-tịt", meaning: "Bị nhiễm bẩn, lẫn tạp chất." },
+    "corrosion": { ipa: "/kəˈrəʊ.ʒən/", vn: "Cờ-râu-giần", meaning: "Sự ăn mòn, rỉ sét." },
+    "coupling": { ipa: "/ˈkʌp.lɪŋ/", vn: "Cắp-linh", meaning: "Khớp nối trục." },
+    "defective": { ipa: "/dɪˈfek.tɪv/", vn: "Đi-phéc-tịp", meaning: "Bị lỗi, hư hỏng." },
+    "deviation": { ipa: "/ˌdiː.viˈeɪ.ʃən/", vn: "Đi-vi-ây-sần", meaning: "Độ sai lệch." },
+    "discharge": { ipa: "/dɪsˈtʃɑːrdʒ/", vn: "Đít-chạc-giờ", meaning: "Đường xả, sự xả thải." },
+    "dismantling": { ipa: "/dɪsˈmæn.tlɪŋ/", vn: "Đít-men-tơ-linh", meaning: "Việc tháo dỡ máy móc." },
+    "distributor": { ipa: "/dɪˈstrɪb.jə.tər/", vn: "Đít-tri-biu-tơ", meaning: "Bộ phân phối (khí khởi động)." },
+    "filter": { ipa: "/ˈfɪl.tər/", vn: "Phiu-tơ", meaning: "Bộ lọc, phin lọc." },
+    "foundation": { ipa: "/faʊnˈdeɪ.ʃən/", vn: "Phao-đây-sần", meaning: "Bệ máy, nền móng." },
+    "gauge": { ipa: "/ɡeɪdʒ/", vn: "Gây-giờ", meaning: "Đồng hồ đo (áp suất, mức chất lỏng)." },
+    "hydraulic": { ipa: "/haɪˈdrɒl.ɪk/", vn: "Hai-đró-líc", meaning: "Thủy lực." },
+    "impeller": { ipa: "/ɪmˈpel.ər/", vn: "Im-pe-lơ", meaning: "Bánh công tác (cánh bơm)." },
+    "interlock": { ipa: "/ˈɪn.tə.lɒk/", vn: "In-tơ-lóc", meaning: "Cơ cấu khóa liên động." },
+    "intermediate": { ipa: "/ˌɪn.təˈmiː.di.ət/", vn: "In-tơ-mi-đi-ợt", meaning: "Trung gian (trục trung gian)." },
+    "intermittent": { ipa: "/ˌɪn.təˈmɪt.ənt/", vn: "In-tơ-mi-tần-t", meaning: "Chập chờn, không ổn định." },
+    "isolate": { ipa: "/ˈaɪ.sə.leɪt/", vn: "Ai-sơ-lây-t", meaning: "Cô lập (van, mạch điện, thiết bị)." },
+    "leakage": { ipa: "/ˈliː.kɪdʒ/", vn: "Li-kịt-giờ", meaning: "Sự rò rỉ." },
+    "lubrication": { ipa: "/ˌluː.brɪˈkeɪ.ʃən/", vn: "Lu-bri-kây-sần", meaning: "Sự bôi trơn, hệ thống dầu nhờn." },
+    "mechanical": { ipa: "/məˈkæn.ɪ.kəl/", vn: "Mờ-ke-ni-cồ", meaning: "Cơ khí (phớt cơ khí)." },
+    "overhaul": { ipa: "/ˌəʊ.vəˈhɔːl/", vn: "Âu-vơ-hon", meaning: "Đại tu, bảo dưỡng toàn bộ." },
+    "overheating": { ipa: "/ˌəʊ.vəˈhiː.tɪŋ/", vn: "Âu-vơ-hi-tinh", meaning: "Hiện tượng quá nhiệt." },
+    "pressure": { ipa: "/ˈpreʃ.ər/", vn: "Pre-sờ", meaning: "Áp suất." },
+    "propulsion": { ipa: "/prəˈpʌl.ʃən/", vn: "Prờ-păn-sần", meaning: "Hệ thống động lực đẩy tàu." },
+    "pump": { ipa: "/pʌmp/", vn: "Păm-p", meaning: "Bơm." },
+    "rudder": { ipa: "/ˈrʌd.ər/", vn: "Rắc-đơ", meaning: "Bánh lái tàu." },
+    "seal": { ipa: "/siːl/", vn: "Xiu", meaning: "Phớt làm kín, vòng đệm." },
+    "sensor": { ipa: "/ˈsen.sər/", vn: "Sen-sơ", meaning: "Cảm biến." },
+    "shaft": { ipa: "/ʃɑːft/", vn: "Sáp-t", meaning: "Trục (trục trung gian, trục chân vịt)." },
+    "sludge": { ipa: "/slʌdʒ/", vn: "X-lắt-giờ", meaning: "Bùn dầu, cặn bẩn." },
+    "standby": { ipa: "/ˈstænd.baɪ/", vn: "X-ten-bai", meaning: "Dự phòng, ở trạng thái sẵn sàng." },
+    "steering": { ipa: "/ˈstɪə.rɪŋ/", vn: "X-ti-rinh", meaning: "Hệ thống lái." },
+    "strainer": { ipa: "/ˈstreɪ.nər/", vn: "X-trây-nơ", meaning: "Lưới lọc, rọ lọc." },
+    "suction": { ipa: "/ˈsʌk.ʃən/", vn: "Sắc-sần", meaning: "Đường hút, lực hút." },
+    "terminal": { ipa: "/ˈtɜːr.mɪ.nəl/", vn: "Tơ-mi-nồ", meaning: "Cảng, trạm đầu cuối làm hàng." },
+    "transmitter": { ipa: "/trænsˈmɪt.ər/", vn: "Tren-x-mi-tơ", meaning: "Bộ truyền tín hiệu." },
+    "valve": { ipa: "/vælv/", vn: "Veo-v", meaning: "Van." },
+    "vibration": { ipa: "/vaɪˈbreɪ.ʃən/", vn: "Vai-brây-sần", meaning: "Sự rung động." }
+  };
+
+  let currentDictWord = "";
+
+  // Tự động bọc các từ có trong từ điển bằng thẻ span bấm được
+  function linkifyDict(sentence) {
+    return sentence.replace(/\b([a-zA-Z]+)\b/g, (match) => {
+      const key = match.toLowerCase();
+      if (maritimeDict[key]) {
+        return `<span class="dict-word" onclick="openDict('${key}')">${match}</span>`;
+      }
+      return match;
+    });
+  }
+
+  function openDict(key) {
+    const entry = maritimeDict[key];
+    if (!entry) return;
+    currentDictWord = key;
+    document.getElementById("dictWord").innerText = key;
+    document.getElementById("dictIpa").innerText = entry.ipa;
+    document.getElementById("dictVn").innerText = `Đọc gần đúng: ${entry.vn}`;
+    document.getElementById("dictMeaning").innerText = entry.meaning;
+    document.getElementById("dictPopup").classList.add("show");
+  }
+
+  function closeDict() {
+    document.getElementById("dictPopup").classList.remove("show");
+  }
+
+  document.getElementById("dictSpeakBtn").addEventListener("click", () => {
+    if (!currentDictWord || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(currentDictWord);
+    utter.lang = "en-US";
+    utter.rate = 0.85;
+    window.speechSynthesis.speak(utter);
+  });
+function openScenario(id) {
     const item = scenarios.find(s => s && s.id === id);
     if (!item) return;
     document.getElementById("modalTitle").innerText = item.title;
@@ -394,7 +543,7 @@
     document.getElementById("modalChat").innerHTML = imgHtml + item.dialogue.map(d => `
       <div class="bubble ${d.side}">
         <div class="speaker">${d.speaker}</div>
-        <div class="en">${d.en}</div>
+        <div class="en">${linkifyDict(d.en)}</div>
         <div class="vi">${d.vi}</div>
       </div>
     `).join("");
@@ -417,6 +566,19 @@
   searchEl.addEventListener("input", renderList);
   renderTags();
   renderList();
+<!-- Thẻ Popup tra từ điển -->
+<div class="dict-popup" id="dictPopup">
+  <div class="dict-top">
+    <div class="dict-title" id="dictWord">word</div>
+    <div class="dict-actions">
+      <button class="dict-btn" id="dictSpeakBtn">🔊 Nghe</button>
+      <button class="dict-btn" onclick="closeDict()">Đóng</button>
+    </div>
+  </div>
+  <div class="dict-ipa" id="dictIpa"></div>
+  <div class="dict-vn" id="dictVn"></div>
+  <div class="dict-meaning" id="dictMeaning"></div>
+</div>
 </script>
 
 </body>
